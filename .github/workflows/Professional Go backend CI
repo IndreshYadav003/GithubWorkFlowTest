@@ -1,0 +1,127 @@
+
+# ============================================
+# PROPSTOXX BACKEND CI PIPELINE
+# ============================================
+
+# Workflow display name
+name: PropStoxx Backend CI
+
+# Individual execution name
+run-name: Backend CI - ${{ github.ref_name }}
+
+# ============================================
+# WORKFLOW TRIGGERS
+# ============================================
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+# ============================================
+# GITHUB TOKEN PERMISSIONS
+# ============================================
+
+permissions:
+  contents: read
+
+# ============================================
+# GLOBAL ENVIRONMENT VARIABLES
+# ============================================
+
+env:
+  APP_ENV: testing
+  APP_NAME: PropStoxx Backend
+
+# ============================================
+# DEFAULT COMMAND CONFIGURATION
+# ============================================
+
+defaults:
+  run:
+    shell: bash
+
+# ============================================
+# CONTROL WORKFLOW CONCURRENCY
+# ============================================
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# ============================================
+# JOB DEFINITIONS
+# ============================================
+
+jobs:
+
+  # ------------------------------------------
+  # JOB 1: BACKEND VALIDATION
+  # ------------------------------------------
+
+  test:
+
+    name: Backend Testing
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 15
+
+    steps:
+
+      # Step 1: Download repository source code
+
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      # Step 2: Setup Go environment
+
+      - name: Setup Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      # Step 3: Display application details
+
+      - name: Application Information
+        run: |
+          echo "Application: $APP_NAME"
+          echo "Environment: $APP_ENV"
+          go version
+
+      # Step 4: Verify formatting
+
+      - name: Check Go Formatting
+        run: |
+          files="$(gofmt -l .)"
+
+          if [ -n "$files" ]; then
+            echo "Go formatting errors found:"
+            printf '%s\n' "$files"
+            exit 1
+          fi
+
+          echo "Go formatting is correct"
+
+      # Step 5: Download dependencies
+
+      - name: Download Go Dependencies
+        run: go mod download
+
+      # Step 6: Run automated tests
+
+      - name: Run Backend Tests
+        run: go test ./...
+
+      # Step 7: Build application
+
+      - name: Build Backend
+        run: go build ./...
+
