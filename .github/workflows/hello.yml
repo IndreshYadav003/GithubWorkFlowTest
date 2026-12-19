@@ -1,0 +1,38 @@
+name: My First GitHub Actions Workflow
+# 1. WHEN should this workflow execute?
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+# 2. WHAT work should GitHub perform?
+jobs:
+
+  # Job ID
+  hello:
+
+    # Display name in GitHub Actions
+    name: My First Job
+
+    # 3. WHERE should the job execute?
+    runs-on: ubuntu-latest
+
+    # 4. INDIVIDUAL OPERATIONS
+    steps:
+
+      - name: Download Repository Code
+        uses: actions/checkout@v6
+
+      - name: Display Welcome Message
+        run: echo "Hello from GitHub Actions"
+
+      - name: Display Current Directory
+        run: pwd
+
+      - name: Display Repository Files
+        run: ls -la
